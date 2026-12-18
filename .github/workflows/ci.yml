@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-and-eval-gates:
+    name: Lint, Typecheck, Tests, Context Linter & Regression Diff Gate
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Sync dependencies
+        run: uv sync --python ${{ matrix.python-version }} --extra dev
+
+      - name: Ruff format check
+        run: uv run ruff format --check src tests examples
+
+      - name: Ruff lint
+        run: uv run ruff check src tests examples
+
+      - name: Mypy strict typecheck
+        run: uv run mypy src
+
+      - name: Pytest suite with coverage
+        run: uv run pytest --cov=aekit --cov-report=term-missing
+
+      - name: Self-Dogfood Golden Eval Suite
+        run: |
+          uv run aekit eval examples/golden_suite.yaml \
+            --target python:examples.sample_agent:run_sample_agent \
+            --out /tmp/candidate_ci.json \
+            --strict
+
+      - name: Baseline vs Candidate Regression Diff Gate
+        run: |
+          uv run aekit diff examples/baseline_snapshot.json /tmp/candidate_ci.json \
+            --max-p95-delta-ms 250 \
+            --min-kv-delta -0.10 \
+            --fail-on-regression
+
+      - name: Context Budget & KV Prefix Hygiene Lint
+        run: uv run aekit lint-context . --strict
