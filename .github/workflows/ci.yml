@@ -55,5 +55,11 @@ jobs:
             --min-kv-delta -0.10 \
             --fail-on-regression
 
+      - name: Multi-Repo Gate Runner Demo
+        run: uv run aekit gates examples/gates_manifest.yaml --fast --strict
+
+      - name: Zero-Comment Gate Demo
+        run: uv run aekit lint-comments examples/clean_module.py --strict
+
       - name: Context Budget & KV Prefix Hygiene Lint
         run: uv run aekit lint-context . --strict

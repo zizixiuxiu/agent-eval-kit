@@ -1,5 +1,5 @@
-"""aekit: Zero-Rework AI R&D Collaboration, Cassette Replay, Context Linting & Regression Eval Kit."""
+"""aekit: Zero-Rework AI R&D Collaboration, Multi-Repo Gates, Comment Linting, Shadow Diff & Regression Eval Kit."""
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
 
 __all__ = ["__version__"]

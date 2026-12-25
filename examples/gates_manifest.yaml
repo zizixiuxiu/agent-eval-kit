@@ -1,0 +1,29 @@
+version: "1.0"
+repos:
+  - name: demo-parallel
+    cwd: ".."
+    group: core
+    exclusive: false
+    gates:
+      - id: py-compile
+        kind: compile
+        cmd: "python3 -m py_compile examples/sample_agent.py"
+        timeout_sec: 30
+      - id: clean-comments
+        kind: lint
+        cmd: "python3 -m aekit.cli lint-comments examples/clean_module.py --strict"
+        timeout_sec: 30
+  - name: demo-exclusive
+    cwd: ".."
+    group: perf
+    exclusive: true
+    gates:
+      - id: version-check
+        kind: smoke
+        cmd: "python3 -c \"import aekit; assert aekit.__version__ == '2.0.0'\""
+        timeout_sec: 30
+      - id: slow-optional
+        kind: stress
+        cmd: "python3 -c \"print('slow gate executed')\""
+        timeout_sec: 30
+        slow: true

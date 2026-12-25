@@ -72,6 +72,32 @@ uv run aekit eval examples/golden_suite.yaml \
 
 ---
 
+## What's New in `v2.0.0`
+
+| Capability | CLI Command / Field | Problem Solved |
+| --- | --- | --- |
+| **Multi-Repo Gate Runner** | `aekit gates manifest.yaml --fast --strict` | Runs parallel + `exclusive` serial gates across repositories with process-group (`SIGKILL`) timeout cleanup so background child processes never leak. |
+| **Zero-Comment Static Gate** | `aekit lint-comments src/ --strict` | Pure-Python scanner for `.py`, `.js`, and `.mjs` catching `#`, `//`, `/* */`, and Python docstrings while respecting strings, nested template literals, and regexes. |
+| **Shadow HTTP Equivalence Diff** | `aekit shadow-diff --prod URL --shadow URL --paths /health` | Compares production vs shadow HTTP/JSON routes side by side while ignoring volatile keys at any nesting depth. |
+| **Sanitized Audit Trail** | `aekit trail append/show trail.tsv` | Append-only TSV audit trail with control-char stripping, spreadsheet formula neutralization (`=`, `+`, `-`, `@`), and atomic JSON writes. |
+| **Finite Numeric Grader (#8)** | `expect.numeric_close` | Checks structured JSON numeric fields within tolerance while rejecting `bool`, `NaN`, and `Inf`. |
+
+```bash
+# Multi-repo gate runner (parallel + exclusive serial isolation + TSV trail)
+uv run aekit gates examples/gates_manifest.yaml --fast --record-tsv /tmp/gates.tsv --strict
+
+# Pure-Python zero-comment gate for Python and JS/MJS
+uv run aekit lint-comments examples/clean_module.py --strict
+
+# Side-by-side production vs shadow HTTP/JSON diff
+uv run aekit shadow-diff --prod http://127.0.0.1:8000 --shadow http://127.0.0.1:18000 --paths /health /api/status --strict
+
+# Inspect append-only audit trail
+uv run aekit trail show /tmp/gates.tsv --tail 10
+```
+
+---
+
 ## Reusable Engineering Assets Included
 
 - **Drop-In Templates (`templates/`)**:
@@ -81,7 +107,9 @@ uv run aekit eval examples/golden_suite.yaml \
 - **Portable Agent Skills (`skills/`)** (compatible with Claude Code, Cursor, Codex & Antigravity):
   - [`skills/enterprise-ontology-template/SKILL.md`](skills/enterprise-ontology-template/SKILL.md)
   - [`skills/eval-driven-agent-dev/SKILL.md`](skills/eval-driven-agent-dev/SKILL.md)
-- **Architecture Decision Record**: [`docs/ADR-001-eval-first-workflow.md`](docs/ADR-001-eval-first-workflow.md)
+- **Architecture Decision Records**:
+  - [`docs/ADR-001-eval-first-workflow.md`](docs/ADR-001-eval-first-workflow.md)
+  - [`docs/ADR-002-multi-repo-gates-and-shadow-refactor.md`](docs/ADR-002-multi-repo-gates-and-shadow-refactor.md)
 
 ---
 

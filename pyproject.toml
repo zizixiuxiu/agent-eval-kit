@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-eval-kit"
-version = "0.1.0"
-description = "Reusable AI R&D Collaboration, Spec-Driven Scaffolding, LLM Cassette Replay, KV Prefix Context Linting & Zero-Rework Regression Evaluation Kit."
+version = "2.0.0"
+description = "Reusable AI R&D Collaboration, LLM Cassette Replay, Multi-Repo Gate Runner, Zero-Comment Gate, Shadow HTTP Diff, Context Linting & Regression Eval Kit."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -22,6 +22,9 @@ keywords = [
     "prompt-engineering",
     "agent-skills",
     "ci-cd",
+    "shadow-testing",
+    "multi-repo-gates",
+    "static-analysis",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

@@ -1,4 +1,4 @@
-.PHONY: install format lint typecheck test eval-demo diff-demo lint-self check
+.PHONY: install format lint typecheck test eval-demo diff-demo gates-demo comment-gate-demo lint-self check
 
 install:
 	uv sync --extra dev
@@ -21,7 +21,13 @@ eval-demo:
 diff-demo:
 	uv run aekit diff examples/baseline_snapshot.json examples/candidate_improved.json --fail-on-regression
 
+gates-demo:
+	uv run aekit gates examples/gates_manifest.yaml --fast --strict
+
+comment-gate-demo:
+	uv run aekit lint-comments examples/clean_module.py --strict
+
 lint-self:
 	uv run aekit lint-context . --strict
 
-check: lint typecheck test eval-demo diff-demo lint-self
+check: lint typecheck test eval-demo diff-demo gates-demo comment-gate-demo lint-self
