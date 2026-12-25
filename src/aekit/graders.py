@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from typing import Any
 
@@ -122,5 +123,45 @@ def grade_observation(case: EvalCase, obs: TargetObservation) -> list[GraderChec
                 else f"latency={obs.latency_ms:.2f}ms > budget={exp.max_latency_ms:.2f}ms",
             )
         )
+
+    # 8. Finite numeric tolerance check
+    if exp.numeric_close:
+        payload = _extract_json_payload(obs)
+        if payload is None:
+            checks.append(
+                GraderCheck(
+                    grader="numeric_close",
+                    passed=False,
+                    detail="response is not valid structured JSON",
+                )
+            )
+        else:
+            failures: list[str] = []
+            for key, target in exp.numeric_close.items():
+                if key not in payload:
+                    failures.append(f"missing_key={key}")
+                    continue
+                raw = payload[key]
+                if isinstance(raw, bool) or not isinstance(raw, int | float):
+                    failures.append(f"{key}={raw!r} is not numeric")
+                    continue
+                actual = float(raw)
+                if not (
+                    math.isfinite(actual)
+                    and math.isfinite(target.expected)
+                    and math.isfinite(target.tolerance)
+                    and target.tolerance >= 0.0
+                ):
+                    failures.append(f"{key}: non-finite value or invalid tolerance")
+                    continue
+                if abs(actual - target.expected) > target.tolerance:
+                    failures.append(f"{key}={actual} != {target.expected} (tol={target.tolerance})")
+            checks.append(
+                GraderCheck(
+                    grader="numeric_close",
+                    passed=not failures,
+                    detail="; ".join(failures),
+                )
+            )
 
     return checks

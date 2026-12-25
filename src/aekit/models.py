@@ -6,6 +6,11 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class NumericTarget(BaseModel):
+    expected: float
+    tolerance: float = Field(default=0.0, ge=0.0)
+
+
 class EvalExpectation(BaseModel):
     """Deterministic multi-grader assertions evaluated on each Agent response."""
 
@@ -16,6 +21,7 @@ class EvalExpectation(BaseModel):
     required_tools: list[str] = Field(default_factory=list)
     forbidden_tools: list[str] = Field(default_factory=list)
     required_json_keys: list[str] = Field(default_factory=list)
+    numeric_close: dict[str, NumericTarget] = Field(default_factory=dict)
     max_latency_ms: float | None = None
 
 
