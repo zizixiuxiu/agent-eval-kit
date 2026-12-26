@@ -72,6 +72,23 @@ uv run aekit eval examples/golden_suite.yaml \
 
 ---
 
+## What's New in `v2.1.0`
+
+| Capability | CLI Command | Problem Solved |
+| --- | --- | --- |
+| **API Contract Drift Gate** | `aekit lint-contracts api.md --source src/ --strict` | Parses Markdown/JSON/YAML contracts and scans Python (FastAPI/Flask/stdlib) + JS/MJS routes to flag `missing_from_docs` and `phantom_in_docs` endpoints. |
+| **HTML Bundle Parity Gate** | `aekit check-html-parity base.html cand.html --strict` | Verifies modularly assembled HTML against monolithic baselines for leftover placeholders (`__INLINE_STYLE__`, `__INLINE_SCRIPT__`, `{{...}}`), DOM `id` parity, inline `on*` handlers, and `/api/...` URL parity. |
+
+```bash
+# Detect undocumented or phantom HTTP endpoints (pure stdlib)
+uv run aekit lint-contracts examples/api_contracts.md --source examples/sample_api.py --strict --json
+
+# Verify modular HTML bundle matches monolithic baseline
+uv run aekit check-html-parity baseline.html candidate.html --strict --json
+```
+
+---
+
 ## What's New in `v2.0.0`
 
 | Capability | CLI Command / Field | Problem Solved |

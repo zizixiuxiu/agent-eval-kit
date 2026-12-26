@@ -20,7 +20,7 @@ repos:
     gates:
       - id: version-check
         kind: smoke
-        cmd: "python3 -c \"import aekit; assert aekit.__version__ == '2.0.0'\""
+        cmd: "python3 -c \"import aekit; assert aekit.__version__ == '2.1.0'\""
         timeout_sec: 30
       - id: slow-optional
         kind: stress

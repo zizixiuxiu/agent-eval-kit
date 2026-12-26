@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -8,8 +9,10 @@ from pathlib import Path
 from aekit.cassette import CassetteMode
 from aekit.comment_gate import format_comment_gate_markdown, lint_comments
 from aekit.context_linter import format_context_lint_markdown, lint_context_directory
+from aekit.contract_gate import compare_contracts, format_contract_diff_markdown
 from aekit.diff_engine import diff_reports, format_diff_markdown, load_eval_report
 from aekit.gate_runner import format_gates_markdown, load_gates_manifest, run_gates_manifest
+from aekit.html_bundle_gate import compare_html_bundles, format_html_parity_markdown
 from aekit.runner import (
     CassetteWrappedTarget,
     EvalTarget,
@@ -174,6 +177,31 @@ def build_parser() -> argparse.ArgumentParser:
     p_trail_show.add_argument("tsv_path", help="Target TSV file path")
     p_trail_show.add_argument("--tail", type=int, default=20)
 
+    p_contracts = sub.add_parser(
+        "lint-contracts",
+        help="Check documented HTTP API contracts against Python/JS source implementations",
+    )
+    p_contracts.add_argument("contracts_file", help="Path to Markdown, JSON, or YAML contract file")
+    p_contracts.add_argument(
+        "--source",
+        action="append",
+        required=True,
+        help="Source file or directory to scan (repeatable)",
+    )
+    p_contracts.add_argument(
+        "--strict", action="store_true", help="Exit non-zero on contract drift"
+    )
+    p_contracts.add_argument("--json", action="store_true", help="Emit JSON report output")
+
+    p_html = sub.add_parser(
+        "check-html-parity",
+        help="Compare baseline monolithic HTML vs candidate modularly assembled HTML",
+    )
+    p_html.add_argument("baseline_html", help="Path to baseline HTML file")
+    p_html.add_argument("candidate_html", help="Path to candidate HTML file")
+    p_html.add_argument("--strict", action="store_true", help="Exit non-zero on parity drift")
+    p_html.add_argument("--json", action="store_true", help="Emit JSON report output")
+
     return parser
 
 
@@ -304,6 +332,22 @@ def main(argv: list[str] | None = None) -> int:
             records = read_tsv_tail(args.tsv_path, tail=args.tail)
             print(format_trail_markdown(records))
             return 0
+
+    if args.command == "lint-contracts":
+        contract_report = compare_contracts(args.contracts_file, args.source)
+        if args.json:
+            print(json.dumps(contract_report.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print(format_contract_diff_markdown(contract_report))
+        return 1 if (args.strict and not contract_report.passed) else 0
+
+    if args.command == "check-html-parity":
+        html_report = compare_html_bundles(args.baseline_html, args.candidate_html)
+        if args.json:
+            print(json.dumps(html_report.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print(format_html_parity_markdown(html_report))
+        return 1 if (args.strict and not html_report.passed) else 0
 
     return 1
 

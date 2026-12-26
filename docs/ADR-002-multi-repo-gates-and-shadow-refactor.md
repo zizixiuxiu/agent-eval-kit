@@ -37,3 +37,10 @@ Introduce four generic, zero-service-specific verification primitives directly i
 
 - Teams reuse one CLI (`aekit`) across both LLM agent regression testing (`eval`/`diff`/`lint-context`) and deterministic multi-repo refactoring gates (`gates`/`lint-comments`/`shadow-diff`/`trail`).
 - Zero external runtime dependencies are added beyond the existing `httpx`, `pydantic`, and `pyyaml` stack.
+
+## Addendum (`v2.1.0`): API Contract & HTML Bundle Parity Gates
+
+Added two pure-stdlib verification gates to prevent documentation drift and modularization regressions during refactoring:
+
+- **`aekit lint-contracts`**: Diffs documented HTTP endpoints (Markdown tables, JSON, or YAML) against Python (decorator and stdlib handler patterns) and JS/MJS route checks, reporting `missing_from_docs` and `phantom_in_docs`.
+- **`aekit check-html-parity`**: Diffs baseline monolithic HTML against modularly assembled candidate HTML for leftover build placeholders (`__INLINE_STYLE__`, `__INLINE_SCRIPT__`, markup/style `{{...}}`), DOM `id` sets, inline `on[a-z]+` handlers, and normalized `/api/...` URLs.

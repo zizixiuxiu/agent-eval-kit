@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-eval-kit"
-version = "2.0.0"
+version = "2.1.0"
 description = "Reusable AI R&D Collaboration, LLM Cassette Replay, Multi-Repo Gate Runner, Zero-Comment Gate, Shadow HTTP Diff, Context Linting & Regression Eval Kit."
 readme = "README.md"
 license = { text = "MIT" }
